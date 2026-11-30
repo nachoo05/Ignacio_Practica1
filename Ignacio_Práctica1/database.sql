@@ -14,5 +14,4 @@ INSERT IGNORE INTO usuarios (nombre_usuario, password) VALUES
 ('admin', '1234'),
 ('alumno', 'dam2'),
 ('gamer', 'retro2026'),
-('nacho', 'melo'),
 ('Dam2', '1234');
