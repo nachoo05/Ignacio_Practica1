@@ -15,7 +15,6 @@ INSERT IGNORE INTO Usuarios (usuario, password) VALUES
 ('admin', '1234'),
 ('alumno', 'dam2'),
 ('gamer', 'retro2026'),
-('nacho', 'melo'),
 ('Dam2', '1234');
 
 -- Tabla de juegos retro (45 clásicos con carátulas oficiales)
