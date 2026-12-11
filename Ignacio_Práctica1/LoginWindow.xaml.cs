@@ -22,7 +22,7 @@ namespace PortalVideojuegos
             return cmd.ExecuteScalar() != null ? "usuario" : "nombre_usuario";
         }
 
-        private static string FormatearErrorMySql(MySqlException ex)<
+        private static string FormatearErrorMySql(MySqlException ex)
         {
             string detalle = ex.InnerException != null
                 ? $"{ex.Message} ({ex.InnerException.Message})"
