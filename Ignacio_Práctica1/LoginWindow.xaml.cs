@@ -8,14 +8,32 @@ namespace PortalVideojuegos
 {
     public partial class LoginWindow : Window
     {
-        private DatabaseHelper dbHelper = new DatabaseHelper();
+        private readonly DatabaseHelper dbHelper = new DatabaseHelper();
         private int intentosFallidos = 0;
-        private DispatcherTimer timer;
+        private DispatcherTimer? timer;
         private int segundos = 5;
+
+        private static Brush CrearBrush(string hex) =>
+            (Brush)new BrushConverter().ConvertFromString(hex)!;
+
+        private static string ObtenerColumnaUsuario(MySqlConnection conn)
+        {
+            using var cmd = new MySqlCommand("SHOW COLUMNS FROM Usuarios LIKE 'usuario'", conn);
+            return cmd.ExecuteScalar() != null ? "usuario" : "nombre_usuario";
+        }
+
+        private static string FormatearErrorMySql(MySqlException ex)<
+        {
+            string detalle = ex.InnerException != null
+                ? $"{ex.Message} ({ex.InnerException.Message})"
+                : ex.Message;
+            return $"Error MySQL ({ex.Number}): {detalle}";
+        }
 
         public LoginWindow()
         {
             InitializeComponent();
+            Loaded += (_, _) => TxtUsuario.Focus();
         }
 
         private void BtnLogin_Click(object sender, RoutedEventArgs e)
@@ -25,7 +43,7 @@ namespace PortalVideojuegos
 
             if (string.IsNullOrEmpty(user) || string.IsNullOrEmpty(pass))
             {
-                TxtMensaje.Foreground = (Brush)new BrushConverter().ConvertFromString("#FFCC00");
+                TxtMensaje.Foreground = CrearBrush("#FFCC00");
                 TxtMensaje.Text = "Introduzca datos";
                 return;
             }
@@ -34,25 +52,26 @@ namespace PortalVideojuegos
             {
                 MySqlConnection conn = dbHelper.AbrirConexion();
 
-                string queryUsuario = "SELECT password FROM Usuarios WHERE LOWER(nombre_usuario) = LOWER(@user)";
-                MySqlCommand cmd = new MySqlCommand(queryUsuario, conn);
+                string colUsuario = ObtenerColumnaUsuario(conn);
+                string queryUsuario = $"SELECT password FROM Usuarios WHERE LOWER({colUsuario}) = LOWER(@user)";
+                using var cmd = new MySqlCommand(queryUsuario, conn);
                 cmd.Parameters.AddWithValue("@user", user);
 
-                object resultado = cmd.ExecuteScalar();
+                object? resultado = cmd.ExecuteScalar();
 
                 if (resultado == null)
                 {
-                    TxtMensaje.Foreground = (Brush)new BrushConverter().ConvertFromString("#FF0055");
+                    TxtMensaje.Foreground = CrearBrush("#FF0055");
                     TxtMensaje.Text = "El usuario introducido no existe";
                     return;
                 }
 
-                string passwordEnBBDD = resultado.ToString();
+                string passwordEnBBDD = resultado.ToString() ?? string.Empty;
 
                 if (passwordEnBBDD != pass)
                 {
                     intentosFallidos++;
-                    TxtMensaje.Foreground = (Brush)new BrushConverter().ConvertFromString("#FF0055");
+                    TxtMensaje.Foreground = CrearBrush("#FF0055");
 
                     if (intentosFallidos >= 3)
                     {
@@ -65,22 +84,25 @@ namespace PortalVideojuegos
                     return;
                 }
 
+                dbHelper.CerrarConexion();
+
                 intentosFallidos = 0;
-                TxtMensaje.Foreground = (Brush)new BrushConverter().ConvertFromString("#00FF66");
+                TxtMensaje.Foreground = CrearBrush("#00FF66");
                 TxtMensaje.Text = "Inicio de sesión exitoso. Redirigiendo...";
 
-                MainWindow principal = new MainWindow(user);
-                principal.Show();
+                var home = new CatalogoJuegos.HomeWindow(user);
+                Application.Current.MainWindow = home;
+                home.Show();
                 this.Close();
             }
-            catch (MySqlException)
+            catch (MySqlException ex)
             {
-                TxtMensaje.Foreground = (Brush)new BrushConverter().ConvertFromString("#FF0055");
-                TxtMensaje.Text = "Error de conexión: No se pudo conectar con el servidor MySQL.";
+                TxtMensaje.Foreground = CrearBrush("#FF0055");
+                TxtMensaje.Text = FormatearErrorMySql(ex);
             }
             catch (Exception ex)
             {
-                TxtMensaje.Foreground = (Brush)new BrushConverter().ConvertFromString("#FF0055");
+                TxtMensaje.Foreground = CrearBrush("#FF0055");
                 TxtMensaje.Text = "Error inesperado: " + ex.Message;
             }
             finally
@@ -96,7 +118,7 @@ namespace PortalVideojuegos
 
             if (string.IsNullOrEmpty(user) || string.IsNullOrEmpty(pass))
             {
-                TxtMensaje.Foreground = (Brush)new BrushConverter().ConvertFromString("#FFCC00");
+                TxtMensaje.Foreground = CrearBrush("#FFCC00");
                 TxtMensaje.Text = "Introduzca datos para registrar el nuevo usuario";
                 return;
             }
@@ -105,44 +127,45 @@ namespace PortalVideojuegos
             {
                 MySqlConnection conn = dbHelper.AbrirConexion();
 
-                string queryCheck = "SELECT COUNT(*) FROM Usuarios WHERE LOWER(nombre_usuario) = LOWER(@user)";
-                MySqlCommand cmdCheck = new MySqlCommand(queryCheck, conn);
+                string colUsuario = ObtenerColumnaUsuario(conn);
+                string queryCheck = $"SELECT COUNT(*) FROM Usuarios WHERE LOWER({colUsuario}) = LOWER(@user)";
+                using var cmdCheck = new MySqlCommand(queryCheck, conn);
                 cmdCheck.Parameters.AddWithValue("@user", user);
 
                 int existe = Convert.ToInt32(cmdCheck.ExecuteScalar());
                 if (existe > 0)
                 {
-                    TxtMensaje.Foreground = (Brush)new BrushConverter().ConvertFromString("#FF0055");
+                    TxtMensaje.Foreground = CrearBrush("#FF0055");
                     TxtMensaje.Text = "El usuario ya existe en la base de datos";
                     return;
                 }
 
-                string queryInsert = "INSERT INTO Usuarios (nombre_usuario, password) VALUES (@user, @pass)";
-                MySqlCommand cmdInsert = new MySqlCommand(queryInsert, conn);
+                string queryInsert = $"INSERT INTO Usuarios ({colUsuario}, password) VALUES (@user, @pass)";
+                using var cmdInsert = new MySqlCommand(queryInsert, conn);
                 cmdInsert.Parameters.AddWithValue("@user", user);
                 cmdInsert.Parameters.AddWithValue("@pass", pass);
 
                 cmdInsert.ExecuteNonQuery();
 
-                TxtMensaje.Foreground = (Brush)new BrushConverter().ConvertFromString("#00FF66");
+                TxtMensaje.Foreground = CrearBrush("#00FF66");
                 TxtMensaje.Text = $"Usuario '{user}' registrado correctamente.";
                 TxtPassword.Password = "";
             }
             catch (MySqlException ex)
             {
-                TxtMensaje.Foreground = (Brush)new BrushConverter().ConvertFromString("#FF0055");
+                TxtMensaje.Foreground = CrearBrush("#FF0055");
                 if (ex.Number == 1062)
                 {
                     TxtMensaje.Text = "El usuario ya existe en la base de datos";
                 }
                 else
                 {
-                    TxtMensaje.Text = "Error de conexión: No se pudo conectar con la base de datos MySQL.";
+                    TxtMensaje.Text = FormatearErrorMySql(ex);
                 }
             }
             catch (Exception ex)
             {
-                TxtMensaje.Foreground = (Brush)new BrushConverter().ConvertFromString("#FF0055");
+                TxtMensaje.Foreground = CrearBrush("#FF0055");
                 TxtMensaje.Text = "Error al registrar usuario: " + ex.Message;
             }
             finally
@@ -180,11 +203,16 @@ namespace PortalVideojuegos
                     TxtPassword.Password = "";
                     intentosFallidos = 0;
 
-                    TxtMensaje.Foreground = (Brush)new BrushConverter().ConvertFromString("#FFCC00");
+                    TxtMensaje.Foreground = CrearBrush("#FFCC00");
                     TxtMensaje.Text = "Acceso desbloqueado. Vuelva a intentarlo.";
                 }
             };
             timer.Start();
+        }
+
+        private void BtnMinimizar_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState.Minimized;
         }
 
         private void BtnSalir_Click(object sender, RoutedEventArgs e)

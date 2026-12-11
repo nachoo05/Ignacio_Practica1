@@ -1,0 +1,982 @@
+<Window x:Class="CatalogoJuegos.HomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="NEON ARCADE - Retro Gaming Portal"
+        Height="820"
+        Width="1320"
+        MinHeight="660"
+        MinWidth="1060"
+        WindowStartupLocation="CenterScreen"
+        Background="#07040F"
+        FontFamily="Segoe UI"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38" CornerRadius="0" GlassFrameThickness="0" ResizeBorderThickness="6" />
+    </WindowChrome.WindowChrome>
+
+    <Border x:Name="MarcoVentana" BorderBrush="#4400F0FF" BorderThickness="1">
+        <Grid ClipToBounds="True">
+            <!-- ============================================== -->
+            <!-- FONDO ATMOSFÉRICO SYNTHWAVE + CYBER GRID       -->
+            <!-- ============================================== -->
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#06030E" Offset="0" />
+                    <GradientStop Color="#100824" Offset="0.5" />
+                    <GradientStop Color="#070B19" Offset="1" />
+                </LinearGradientBrush>
+            </Grid.Background>
+
+            <Rectangle Fill="{StaticResource CyberGridBrush}" IsHitTestVisible="False" />
+
+            <!-- Luces ambientales difusas -->
+            <Ellipse Width="520" Height="520" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-180,-180,0,0" Opacity="0.14" IsHitTestVisible="False">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#BD00FF" Offset="0" />
+                        <GradientStop Color="Transparent" Offset="1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="560" Height="560" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-200,-200" Opacity="0.13" IsHitTestVisible="False">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#00F0FF" Offset="0" />
+                        <GradientStop Color="Transparent" Offset="1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="420" Height="420" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-160,180,0" Opacity="0.09" IsHitTestVisible="False">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#FF007F" Offset="0" />
+                        <GradientStop Color="Transparent" Offset="1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+
+            <!-- ESTRUCTURA PRINCIPAL: CHROME + CUERPO -->
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="38" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- 0. BARRA DE TÍTULO PERSONALIZADA (SIN BARRA BLANCA DE WINDOWS) -->
+                <Border Grid.Row="0" Background="#CC090514" BorderBrush="#261A47" BorderThickness="0,0,0,1">
+                    <DockPanel LastChildFill="False">
+                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <Border Width="8" Height="8" CornerRadius="4" Background="#00FF88" Margin="0,0,8,0">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#00FF88" BlurRadius="8" ShadowDepth="0" Opacity="0.9" />
+                                </Border.Effect>
+                            </Border>
+                            <TextBlock Text="NEON ARCADE" Foreground="#FFE600" FontFamily="Consolas" FontWeight="Black" FontSize="12.5" VerticalAlignment="Center" />
+                            <TextBlock Text="  ·  RETRO GAMING PORTAL" Foreground="#8B7BB0" FontFamily="Consolas" FontWeight="Bold" FontSize="10.5" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                            <Button x:Name="BtnFullscreen"
+                                    Content="⛶"
+                                    ToolTip="Pantalla completa (F11)"
+                                    WindowChrome.IsHitTestVisibleInChrome="True"
+                                    Style="{StaticResource WindowControlButtonStyle}"
+                                    Click="BtnFullscreen_Click" />
+                            <Button Content="─"
+                                    ToolTip="Minimizar"
+                                    WindowChrome.IsHitTestVisibleInChrome="True"
+                                    Style="{StaticResource WindowControlButtonStyle}"
+                                    Click="BtnMinimizar_Click" />
+                            <Button x:Name="BtnMaximizar"
+                                    Content="□"
+                                    ToolTip="Maximizar / Restaurar"
+                                    WindowChrome.IsHitTestVisibleInChrome="True"
+                                    Style="{StaticResource WindowControlButtonStyle}"
+                                    Click="BtnMaximizar_Click" />
+                            <Button Content="✕"
+                                    ToolTip="Cerrar aplicación"
+                                    WindowChrome.IsHitTestVisibleInChrome="True"
+                                    Style="{StaticResource WindowCloseButtonStyle}"
+                                    Click="BtnSalir_Click" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- CUERPO DEL PORTAL -->
+                <Grid Grid.Row="1" Margin="16,14,16,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="232" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- ============================================== -->
+                    <!-- 1. BARRA SUPERIOR DE NAVEGACIÓN GLASS          -->
+                    <!-- ============================================== -->
+                    <Border Grid.Row="0" Grid.Column="1"
+                            Background="#CC130D26"
+                            CornerRadius="14"
+                            BorderBrush="#40306B"
+                            BorderThickness="1.2"
+                            Padding="12,8"
+                            Margin="14,0,0,14">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="18" ShadowDepth="4" Opacity="0.45" />
+                        </Border.Effect>
+                        <DockPanel LastChildFill="False">
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                                <Button x:Name="BtnNavTienda" Content="TIENDA" Click="BtnTienda_Click" Style="{StaticResource NavButtonStyle}" Foreground="#00F0FF" />
+                                <Button x:Name="BtnNavMisJuegos" Content="MIS JUEGOS" Click="BtnMisJuegos_Click" Style="{StaticResource NavButtonStyle}" />
+                                <Button x:Name="BtnNavComunidad" Content="COMUNIDAD" Click="BtnComunidad_Click" Style="{StaticResource NavButtonStyle}" />
+                                <Button x:Name="BtnNavSoporte" Content="SOPORTE" Click="BtnSoporte_Click" Style="{StaticResource NavButtonStyle}" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                                <Button x:Name="BtnSfxRapido"
+                                        Content="🔊 SFX"
+                                        Height="34"
+                                        Padding="11,0"
+                                        Margin="0,0,8,0"
+                                        ToolTip="Activar o silenciar efectos 8-bit"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Foreground="#FFE600"
+                                        Click="BtnToggleSfx_Click" />
+
+                                <Border Background="#CC090514"
+                                        BorderBrush="#6600F0FF"
+                                        BorderThickness="1.1"
+                                        CornerRadius="9"
+                                        Padding="12,6"
+                                        Margin="0,0,8,0">
+                                    <TextBlock x:Name="TxtResumenCarrito"
+                                               Text="Carrito: 0 juegos · 0,00 €"
+                                               Foreground="#00FF88"
+                                               FontFamily="Consolas"
+                                               FontWeight="Bold"
+                                               FontSize="12"
+                                               VerticalAlignment="Center" />
+                                </Border>
+
+                                <Button Content="🛒 VER CARRITO"
+                                        Height="36"
+                                        Margin="0,0,10,0"
+                                        Style="{StaticResource ModernButtonStyle}"
+                                        Background="{StaticResource GradCyanBlue}"
+                                        Foreground="#07040F"
+                                        Click="BtnVerCarrito_Click" />
+
+                                <Button x:Name="BtnPerfil"
+                                        Click="BtnPerfil_Click"
+                                        Background="#CC211442"
+                                        BorderBrush="#FF007F"
+                                        BorderThickness="1.3"
+                                        Padding="10,5"
+                                        Cursor="Hand">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Bd"
+                                                    Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="9"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Effect" Value="{StaticResource PinkGlow}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="24" Height="24" CornerRadius="12" Background="{StaticResource GradPinkPurple}" Margin="0,0,8,0">
+                                            <TextBlock Text="P1" Foreground="White" FontFamily="Consolas" FontSize="10" FontWeight="Bold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock x:Name="TxtPerfilEtiqueta" Text="admin" Foreground="White" FontWeight="Bold" FontSize="11.5" />
+                                            <TextBlock x:Name="TxtPerfilNivelMini" Text="LVL 1 · ONLINE" Foreground="#00FF88" FontFamily="Consolas" FontSize="8.5" FontWeight="Bold" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- ============================================== -->
+                    <!-- 2. MENÚ LATERAL IZQUIERDO (RETRO HUB GLASS)    -->
+                    <!-- ============================================== -->
+                    <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="0"
+                            CornerRadius="16"
+                            BorderBrush="#88BD00FF"
+                            BorderThickness="1.4"
+                            Background="#CC130D26"
+                            Padding="16"
+                            Margin="0,0,4,0">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#BD00FF" BlurRadius="22" ShadowDepth="0" Opacity="0.22" />
+                        </Border.Effect>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Marca lateral -->
+                            <StackPanel Grid.Row="0" Margin="0,6,0,22">
+                                <Border Width="52" Height="52" CornerRadius="14" HorizontalAlignment="Center" Margin="0,0,0,10" BorderBrush="#FFE600" BorderThickness="1.4">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#2D124D" Offset="0" />
+                                            <GradientStop Color="#141E3E" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#FFE600" BlurRadius="14" ShadowDepth="0" Opacity="0.35" />
+                                    </Border.Effect>
+                                    <TextBlock Text="🕹" FontSize="24" Foreground="#FFE600" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="RETRO HUB" Foreground="#FFE600" FontFamily="Consolas" FontWeight="Black" FontSize="20" HorizontalAlignment="Center" />
+                                <TextBlock Text="ARCADE STATION · 45 ROMS" Foreground="#8B7BB0" FontFamily="Consolas" FontSize="9.5" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                <Border Height="1" Margin="0,14,0,0">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="Transparent" Offset="0" />
+                                            <GradientStop Color="#BD00FF" Offset="0.5" />
+                                            <GradientStop Color="Transparent" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Botones del menú -->
+                            <StackPanel Grid.Row="1" VerticalAlignment="Top">
+                                <Button x:Name="BtnMenuTienda"
+                                        Content="★   Catálogo Retro"
+                                        Click="BtnTienda_Click"
+                                        Style="{StaticResource SidebarButtonStyle}"
+                                        BorderBrush="#FFE600"
+                                        Foreground="#FFE600"
+                                        Background="#2A1B4D" />
+
+                                <Button x:Name="BtnMenuMisJuegos"
+                                        Content="🕹   Mis juegos (0)"
+                                        Click="BtnMisJuegos_Click"
+                                        Style="{StaticResource SidebarButtonStyle}" />
+
+                                <Button x:Name="BtnMenuComunidad"
+                                        Content="🏆   Hall of Fame"
+                                        Click="BtnComunidad_Click"
+                                        Style="{StaticResource SidebarButtonStyle}" />
+
+                                <Button x:Name="BtnMenuConfig"
+                                        Content="⚙   Configuración"
+                                        Click="BtnConfiguracion_Click"
+                                        Style="{StaticResource SidebarButtonStyle}" />
+                            </StackPanel>
+
+                            <!-- Tarjeta de créditos y récord -->
+                            <Border Grid.Row="2"
+                                    Background="#CC090514"
+                                    CornerRadius="10"
+                                    Padding="10,9"
+                                    BorderBrush="#3C2C66"
+                                    BorderThickness="1"
+                                    Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtCredits"
+                                               Text="CREDITS: 04 · LIB: 0"
+                                               Foreground="#00FF88"
+                                               FontFamily="Consolas"
+                                               FontWeight="Bold"
+                                               FontSize="10.5"
+                                               HorizontalAlignment="Center" />
+                                    <TextBlock x:Name="TxtHiScoreLateral"
+                                               Text="HI-SCORE: 0000"
+                                               Foreground="#FFE600"
+                                               FontFamily="Consolas"
+                                               FontWeight="Bold"
+                                               FontSize="10"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Acciones de sesión -->
+                            <StackPanel Grid.Row="3">
+                                <Button x:Name="BtnCerrarSesion"
+                                        Content="🔒 Cerrar Sesión"
+                                        Click="BtnCerrarSesion_Click"
+                                        Height="36"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Foreground="#00F0FF"
+                                        BorderBrush="#523E85"
+                                        Margin="0,0,0,8" />
+
+                                <Button Content="🚪 SALIR"
+                                        Click="BtnSalir_Click"
+                                        Height="36"
+                                        Style="{StaticResource DangerButtonStyle}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- ============================================== -->
+                    <!-- 3. PANEL CENTRAL GLASS CON BORDE CYAN NEÓN     -->
+                    <!-- ============================================== -->
+                    <Border Grid.Row="1" Grid.Column="1"
+                            CornerRadius="16"
+                            BorderBrush="#8000F0FF"
+                            BorderThickness="1.4"
+                            Background="#CC120D24"
+                            Padding="16"
+                            Margin="14,0,0,0">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#00F0FF" BlurRadius="22" ShadowDepth="0" Opacity="0.16" />
+                        </Border.Effect>
+
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Contenedor animado de vistas -->
+                            <Grid x:Name="ContenedorVistas" Grid.Row="0">
+                                <Grid.RenderTransform>
+                                    <TranslateTransform x:Name="TransicionVistaY" Y="0" />
+                                </Grid.RenderTransform>
+
+                                <!-- VISTA 1: TIENDA / CATÁLOGO RETRO + SPOTLIGHT CINEMÁTICO + CHIPS + VOZ -->
+                                <Grid x:Name="VistaTienda" Visibility="Visible">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Cabecera de la tienda -->
+                                    <DockPanel Grid.Row="0" LastChildFill="False" Margin="4,0,4,10">
+                                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="⚡" Foreground="#FFE600" FontSize="16" Margin="0,0,6,0" />
+                                            <TextBlock Text="CATÁLOGO RETRO DESTACADO" Foreground="#00F0FF" FontFamily="Consolas" FontWeight="Black" FontSize="15.5" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Border DockPanel.Dock="Right" Background="#CC090514" BorderBrush="#44FFE600" BorderThickness="1" CornerRadius="12" Padding="11,3">
+                                            <TextBlock x:Name="TxtContadorTitulos"
+                                                       Text="45 TÍTULOS DISPONIBLES"
+                                                       Foreground="#FFE600"
+                                                       FontFamily="Consolas"
+                                                       FontSize="10.5"
+                                                       FontWeight="Bold" />
+                                        </Border>
+                                    </DockPanel>
+
+                                    <!-- SPOTLIGHT HERO CINEMATOGRÁFICO ESTILO PS5 / STEAM -->
+                                    <Border x:Name="BordeDestacado"
+                                            Grid.Row="1"
+                                            Height="118"
+                                            CornerRadius="14"
+                                            BorderBrush="#88FF007F"
+                                            BorderThickness="1.3"
+                                            Margin="0,0,0,10"
+                                            ClipToBounds="True">
+                                        <Border.Effect>
+                                            <DropShadowEffect Color="#FF007F" BlurRadius="18" ShadowDepth="0" Opacity="0.22" />
+                                        </Border.Effect>
+                                        <Grid>
+                                            <!-- Fondo difuminado con la propia carátula del juego recomendado -->
+                                            <Image x:Name="ImgDestacadoFondo"
+                                                   Stretch="UniformToFill"
+                                                   Opacity="0.34"
+                                                   IsHitTestVisible="False">
+                                                <Image.Effect>
+                                                    <BlurEffect Radius="24" />
+                                                </Image.Effect>
+                                            </Image>
+
+                                            <Rectangle IsHitTestVisible="False">
+                                                <Rectangle.Fill>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                        <GradientStop Color="#E6120926" Offset="0" />
+                                                        <GradientStop Color="#CC1A0E36" Offset="0.55" />
+                                                        <GradientStop Color="#D9091326" Offset="1" />
+                                                    </LinearGradientBrush>
+                                                </Rectangle.Fill>
+                                            </Rectangle>
+
+                                            <DockPanel Margin="14,10">
+                                                <Border DockPanel.Dock="Left"
+                                                        Width="92"
+                                                        Height="92"
+                                                        Background="#080512"
+                                                        BorderBrush="#00F0FF"
+                                                        BorderThickness="1.4"
+                                                        CornerRadius="10"
+                                                        Padding="4"
+                                                        Margin="0,0,16,0"
+                                                        ClipToBounds="True">
+                                                    <Border.Effect>
+                                                        <DropShadowEffect Color="#00F0FF" BlurRadius="14" ShadowDepth="0" Opacity="0.4" />
+                                                    </Border.Effect>
+                                                    <Image x:Name="ImgDestacado" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                                </Border>
+
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Content="▶ JUGAR AHORA"
+                                                            Height="36"
+                                                            Margin="0,0,8,0"
+                                                            Style="{StaticResource ModernButtonStyle}"
+                                                            Background="{StaticResource GradGreenCyan}"
+                                                            Foreground="#07040F"
+                                                            Click="BtnJugarDestacado_Click" />
+                                                    <Button Content="🛒 AÑADIR"
+                                                            Height="36"
+                                                            Margin="0,0,8,0"
+                                                            Style="{StaticResource ModernButtonStyle}"
+                                                            Background="{StaticResource GradPinkPurple}"
+                                                            Foreground="White"
+                                                            Click="BtnAnadirDestacado_Click" />
+                                                    <Button Content="🎲 OTRO"
+                                                            Height="36"
+                                                            ToolTip="Recomendar otro clásico retro"
+                                                            Style="{StaticResource SecondaryButtonStyle}"
+                                                            Foreground="#FFE600"
+                                                            Click="BtnOtroDestacado_Click" />
+                                                </StackPanel>
+
+                                                <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                                                    <Border Background="#CC2D124D" BorderBrush="#FF007F" BorderThickness="1" CornerRadius="5" Padding="8,2" HorizontalAlignment="Left" Margin="0,0,0,4">
+                                                        <TextBlock x:Name="TxtDestacadoEtiqueta"
+                                                                   Text="★ CLÁSICO RECOMENDADO · CONSOLA"
+                                                                   Foreground="#00F0FF"
+                                                                   FontFamily="Consolas"
+                                                                   FontSize="9.5"
+                                                                   FontWeight="Bold" />
+                                                    </Border>
+                                                    <TextBlock x:Name="TxtDestacadoTitulo"
+                                                               Text="Super Mario 64"
+                                                               Foreground="#FFE600"
+                                                               FontSize="20"
+                                                               FontWeight="Bold"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock x:Name="TxtDestacadoPrecio"
+                                                               Text="24,99 € · Pulsa «▶ JUGAR AHORA» o añádelo a tu biblioteca"
+                                                               Foreground="#00FF88"
+                                                               FontFamily="Consolas"
+                                                               FontSize="12"
+                                                               FontWeight="Bold"
+                                                               Margin="0,2,0,0" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Barra de búsqueda, filtros, recarga y voz -->
+                                    <Border Grid.Row="2"
+                                            Background="#CC0A0618"
+                                            BorderBrush="#36265C"
+                                            BorderThickness="1.1"
+                                            CornerRadius="11"
+                                            Padding="10,8"
+                                            Margin="0,0,0,8">
+                                        <DockPanel LastChildFill="False">
+                                            <WrapPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                                                <Grid Width="168" Margin="0,0,6,0">
+                                                    <TextBox x:Name="TxtBuscar"
+                                                             Style="{StaticResource ModernTextBoxStyle}"
+                                                             Height="34"
+                                                             Padding="9,0,26,0"
+                                                             ToolTip="Buscar por título o consola (Ctrl+F)"
+                                                             TextChanged="TxtBuscar_TextChanged" />
+                                                    <TextBlock x:Name="TxtPlaceholderBuscar"
+                                                               Text="🔍 Buscar... (Ctrl+F)"
+                                                               Foreground="#7C6BA3"
+                                                               FontSize="11.5"
+                                                               VerticalAlignment="Center"
+                                                               Margin="10,0,0,0"
+                                                               IsHitTestVisible="False" />
+                                                    <Button x:Name="BtnLimpiarBusqueda"
+                                                            Content="✕"
+                                                            Width="24"
+                                                            Height="24"
+                                                            HorizontalAlignment="Right"
+                                                            VerticalAlignment="Center"
+                                                            Margin="0,0,4,0"
+                                                            Background="Transparent"
+                                                            Foreground="#FF007F"
+                                                            BorderThickness="0"
+                                                            Cursor="Hand"
+                                                            Visibility="Collapsed"
+                                                            Click="BtnLimpiarBusqueda_Click" />
+                                                </Grid>
+
+                                                <ComboBox x:Name="CmbPlataforma"
+                                                          Style="{StaticResource NeonComboBoxStyle}"
+                                                          Width="136"
+                                                          Margin="0,0,6,0"
+                                                          SelectionChanged="Filtros_SelectionChanged" />
+
+                                                <ComboBox x:Name="CmbOrden"
+                                                          Style="{StaticResource NeonComboBoxStyle}"
+                                                          Width="134"
+                                                          Margin="0,0,6,0"
+                                                          SelectedIndex="0"
+                                                          SelectionChanged="Filtros_SelectionChanged">
+                                                    <ComboBoxItem Content="Orden: Original" />
+                                                    <ComboBoxItem Content="Precio: Menor ↑" />
+                                                    <ComboBoxItem Content="Precio: Mayor ↓" />
+                                                    <ComboBoxItem Content="Título: A - Z" />
+                                                </ComboBox>
+
+                                                <Button Content="↻ Recargar BD"
+                                                        Height="34"
+                                                        Padding="9,0"
+                                                        Margin="0,0,6,0"
+                                                        Style="{StaticResource SecondaryButtonStyle}"
+                                                        Click="BtnRecargar_Click" />
+
+                                                <Button x:Name="BtnVoz"
+                                                        Content="🎙 Activar Voz"
+                                                        Height="34"
+                                                        Padding="10,0"
+                                                        Style="{StaticResource ModernButtonStyle}"
+                                                        Background="{StaticResource GradGreenCyan}"
+                                                        Foreground="#07040F"
+                                                        Click="BtnVoz_Click" />
+                                            </WrapPanel>
+
+                                            <!-- Indicador de estado de Voz con punto pulsante -->
+                                            <Border x:Name="BordeEstadoVoz"
+                                                    DockPanel.Dock="Right"
+                                                    Background="#1B1433"
+                                                    BorderBrush="#3C2C66"
+                                                    BorderThickness="1"
+                                                    CornerRadius="8"
+                                                    Padding="10,6"
+                                                    VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Ellipse x:Name="PuntoPulsoVoz"
+                                                             Width="8"
+                                                             Height="8"
+                                                             Fill="#6C5C8A"
+                                                             Margin="0,0,6,0"
+                                                             VerticalAlignment="Center" />
+                                                    <TextBlock x:Name="TxtEstadoVoz"
+                                                               Text="Voz inactiva"
+                                                               FontFamily="Consolas"
+                                                               FontSize="10.8"
+                                                               FontWeight="Bold"
+                                                               Foreground="#9A8BB8" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DockPanel>
+                                    </Border>
+
+                                    <!-- Chips rápidos por consola y Favoritos -->
+                                    <WrapPanel x:Name="PanelChipsConsola"
+                                               Grid.Row="3"
+                                               Margin="2,0,2,6" />
+
+                                    <!-- Grid de Tarjetas + estado vacío -->
+                                    <Grid Grid.Row="4">
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                            <WrapPanel x:Name="PanelJuegos" Orientation="Horizontal" />
+                                        </ScrollViewer>
+
+                                        <StackPanel x:Name="PanelVacio"
+                                                    VerticalAlignment="Center"
+                                                    HorizontalAlignment="Center"
+                                                    Visibility="Collapsed">
+                                            <TextBlock Text="👾" FontSize="44" HorizontalAlignment="Center" />
+                                            <TextBlock Text="NO SE ENCONTRARON TÍTULOS"
+                                                       Foreground="#FFE600"
+                                                       FontFamily="Consolas"
+                                                       FontSize="15.5"
+                                                       FontWeight="Bold"
+                                                       HorizontalAlignment="Center"
+                                                       Margin="0,8,0,4" />
+                                            <TextBlock Text="Prueba otro término o restablece los filtros."
+                                                       Foreground="#9A8BB8"
+                                                       FontSize="12"
+                                                       HorizontalAlignment="Center"
+                                                       Margin="0,0,0,14" />
+                                            <Button Content="MOSTRAR TODOS"
+                                                    Style="{StaticResource ModernButtonStyle}"
+                                                    HorizontalAlignment="Center"
+                                                    Click="BtnMostrarTodos_Click" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
+
+                                <!-- VISTA 2: MIS JUEGOS (BIBLIOTECA PERSONAL) -->
+                                <Grid x:Name="VistaMisJuegos" Visibility="Collapsed">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <DockPanel Grid.Row="0" Margin="4,0,4,12">
+                                        <StackPanel DockPanel.Dock="Left">
+                                            <TextBlock Text="🕹 MIS JUEGOS · BIBLIOTECA PERSONAL"
+                                                       Foreground="#FFE600"
+                                                       FontFamily="Consolas"
+                                                       FontWeight="Black"
+                                                       FontSize="15.5" />
+                                            <TextBlock x:Name="TxtResumenBiblioteca"
+                                                       Text="0 CARTUCHOS EN PROPIEDAD · PULSA «▶ JUGAR»"
+                                                       Foreground="#00FF88"
+                                                       FontFamily="Consolas"
+                                                       FontSize="10.5"
+                                                       FontWeight="Bold"
+                                                       Margin="0,2,0,0" />
+                                        </StackPanel>
+
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Grid Width="200" Margin="0,0,8,0">
+                                                <TextBox x:Name="TxtBuscarMisJuegos"
+                                                         Style="{StaticResource ModernTextBoxStyle}"
+                                                         Height="34"
+                                                         FontSize="12"
+                                                         TextChanged="TxtBuscarMisJuegos_TextChanged" />
+                                                <TextBlock x:Name="TxtPlaceholderMisJuegos"
+                                                           Text="🔍 Buscar en biblioteca..."
+                                                           Foreground="#7C6BA3"
+                                                           FontSize="11.5"
+                                                           VerticalAlignment="Center"
+                                                           Margin="11,0,0,0"
+                                                           IsHitTestVisible="False" />
+                                            </Grid>
+
+                                            <Button Content="🎲 ALEATORIO"
+                                                    Height="34"
+                                                    Margin="0,0,8,0"
+                                                    ToolTip="Lanzar un juego aleatorio de tu biblioteca"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    Foreground="#FFE600"
+                                                    Click="BtnAleatorioMisJuegos_Click" />
+
+                                            <Button Content="⚡ VOLVER A LA TIENDA"
+                                                    Height="34"
+                                                    Style="{StaticResource ModernButtonStyle}"
+                                                    Background="{StaticResource GradCyanBlue}"
+                                                    Foreground="#07040F"
+                                                    Click="BtnTienda_Click" />
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <!-- Banner de compra completada -->
+                                    <Border x:Name="BordeCompraReciente"
+                                            Grid.Row="1"
+                                            Background="#CC08291A"
+                                            BorderBrush="#00FF88"
+                                            BorderThickness="1.3"
+                                            CornerRadius="10"
+                                            Padding="14,10"
+                                            Margin="0,0,0,12"
+                                            Visibility="Collapsed">
+                                        <TextBlock x:Name="TxtCompraReciente"
+                                                   Text=""
+                                                   Foreground="#00FF88"
+                                                   FontFamily="Consolas"
+                                                   FontWeight="Bold"
+                                                   FontSize="12" />
+                                    </Border>
+
+                                    <!-- Tarjetas de juegos comprados -->
+                                    <Grid Grid.Row="2">
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                            <WrapPanel x:Name="PanelMisJuegos" Orientation="Horizontal" />
+                                        </ScrollViewer>
+
+                                        <StackPanel x:Name="PanelMisJuegosVacio"
+                                                    VerticalAlignment="Center"
+                                                    HorizontalAlignment="Center"
+                                                    Visibility="Visible">
+                                            <TextBlock Text="🕹" FontSize="50" HorizontalAlignment="Center" />
+                                            <TextBlock Text="TU BIBLIOTECA ESTÁ VACÍA"
+                                                       Foreground="#FFE600"
+                                                       FontFamily="Consolas"
+                                                       FontSize="17"
+                                                       FontWeight="Black"
+                                                       HorizontalAlignment="Center"
+                                                       Margin="0,8,0,6" />
+                                            <TextBlock Text="Añade juegos al carrito y realiza una compra simulada para verlos y jugarlos aquí."
+                                                       Foreground="#9A8BB8"
+                                                       FontSize="12.5"
+                                                       HorizontalAlignment="Center"
+                                                       Margin="0,0,0,18" />
+                                            <Button Content="⚡ EXPLORAR LA TIENDA"
+                                                    Style="{StaticResource ModernButtonStyle}"
+                                                    Background="{StaticResource GradPinkPurple}"
+                                                    Foreground="White"
+                                                    HorizontalAlignment="Center"
+                                                    Click="BtnTienda_Click" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
+
+                                <!-- VISTA 3: MI PERFIL (CON XP Y NIVEL) -->
+                                <Grid x:Name="VistaPerfil" Visibility="Collapsed" Margin="8">
+                                    <StackPanel MaxWidth="700" HorizontalAlignment="Left">
+                                        <TextBlock Text="👤 PERFIL DEL JUGADOR" Foreground="#00F0FF" FontFamily="Consolas" FontWeight="Black" FontSize="17" Margin="0,0,0,14" />
+
+                                        <Border Background="#CC1A1233" CornerRadius="14" BorderBrush="#BD00FF" BorderThickness="1.4" Padding="22" Margin="0,0,0,16">
+                                            <Border.Effect>
+                                                <DropShadowEffect Color="#BD00FF" BlurRadius="18" ShadowDepth="0" Opacity="0.25" />
+                                            </Border.Effect>
+                                            <StackPanel>
+                                                <TextBlock x:Name="TxtPerfilNombre" Text="👾 ID: admin [LVL 1]" Foreground="White" FontWeight="Bold" FontSize="17" />
+                                                <TextBlock x:Name="TxtPerfilRango" Text="● Rango: Visitante Arcade" Foreground="#FFE600" FontFamily="Consolas" FontSize="13" Margin="0,10,0,0" />
+                                                <TextBlock x:Name="TxtPerfilJuegos" Text="● Juegos en biblioteca: 0 / 45" Foreground="#00FF88" FontFamily="Consolas" FontSize="13" Margin="0,6,0,0" />
+                                                <TextBlock x:Name="TxtPerfilValor" Text="● Valor de la colección: 0,00 €" Foreground="#00F0FF" FontFamily="Consolas" FontSize="13" Margin="0,6,0,0" />
+                                                <TextBlock x:Name="TxtPerfilRecord" Text="● Récord Cabina CRT: 0000 PTS" Foreground="#FF007F" FontFamily="Consolas" FontSize="13" Margin="0,6,0,14" />
+
+                                                <TextBlock x:Name="TxtPerfilXp" Text="PROGRESO COLECCIONISTA · 0%" Foreground="#C4B5FD" FontFamily="Consolas" FontSize="11.5" FontWeight="Bold" Margin="0,0,0,6" />
+                                                <Border Height="16" Background="#090514" BorderBrush="#00F0FF" BorderThickness="1" CornerRadius="8" Padding="2" Width="460" HorizontalAlignment="Left">
+                                                    <Border x:Name="BarraXp" Width="0" HorizontalAlignment="Left" Background="{StaticResource GradGreenCyan}" CornerRadius="6" />
+                                                </Border>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="🕹 ABRIR MIS JUEGOS"
+                                                    Margin="0,0,10,0"
+                                                    Style="{StaticResource ModernButtonStyle}"
+                                                    Background="{StaticResource GradGoldOrange}"
+                                                    Foreground="#07040F"
+                                                    Click="BtnMisJuegos_Click" />
+                                            <Button Content="⚡ VOLVER A LA TIENDA"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    Click="BtnTienda_Click" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- VISTA 4: COMUNIDAD / HALL OF FAME REAL EN MYSQL -->
+                                <Grid x:Name="VistaComunidad" Visibility="Collapsed" Margin="8">
+                                    <StackPanel MaxWidth="740" HorizontalAlignment="Left">
+                                        <TextBlock Text="🏆 COMUNIDAD · HALL OF FAME ARCADE" Foreground="#FFE600" FontFamily="Consolas" FontWeight="Black" FontSize="17" Margin="0,0,0,4" />
+                                        <TextBlock Text="Clasificación persistente en MySQL · Juega en la cabina CRT para registrar tu récord." Foreground="#9A8BB8" FontSize="12" Margin="0,0,0,14" />
+
+                                        <Border Background="#CC090514" BorderBrush="#FF007F" BorderThickness="1.3" CornerRadius="14" Padding="16" Margin="0,0,0,16">
+                                            <Border.Effect>
+                                                <DropShadowEffect Color="#FF007F" BlurRadius="16" ShadowDepth="0" Opacity="0.22" />
+                                            </Border.Effect>
+                                            <StackPanel x:Name="PanelHallOfFame" />
+                                        </Border>
+
+                                        <Button Content="🕹 IR A MIS JUEGOS Y BATIR RÉCORD"
+                                                HorizontalAlignment="Left"
+                                                Style="{StaticResource ModernButtonStyle}"
+                                                Background="{StaticResource GradPinkPurple}"
+                                                Foreground="White"
+                                                Click="BtnMisJuegos_Click" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- VISTA 4B: REPRODUCTOR INTEGRADO DE JUEGOS RETRO -->
+                                <Grid x:Name="VistaJugando" Visibility="Collapsed">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <DockPanel Grid.Row="0" Margin="4,0,4,10">
+                                        <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                                            <TextBlock x:Name="TxtJuegoEnEjecucion"
+                                                       Text="▶ JUGANDO"
+                                                       Foreground="#FFE600"
+                                                       FontFamily="Consolas"
+                                                       FontWeight="Black"
+                                                       FontSize="15.5" />
+                                            <TextBlock x:Name="TxtConsolaEnEjecucion"
+                                                       Text="Haz clic dentro de la pantalla del juego para usar el teclado (ESC para salir)"
+                                                       Foreground="#00F0FF"
+                                                       FontFamily="Consolas"
+                                                       FontSize="10.5"
+                                                       FontWeight="Bold"
+                                                       Margin="0,2,0,0" />
+                                        </StackPanel>
+
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Background="#CC090514"
+                                                    BorderBrush="#00FF88"
+                                                    BorderThickness="1.1"
+                                                    CornerRadius="8"
+                                                    Padding="11,5"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock x:Name="TxtCronometroJuego"
+                                                           Text="⏱ 00:00"
+                                                           Foreground="#00FF88"
+                                                           FontFamily="Consolas"
+                                                           FontWeight="Bold"
+                                                           FontSize="12" />
+                                            </Border>
+                                            <Button Content="🔄 REINICIAR"
+                                                    Height="34"
+                                                    Margin="0,0,8,0"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    Click="BtnReiniciarJuegoIntegrado_Click" />
+                                            <Button Content="🕹 MODO CRT"
+                                                    Height="34"
+                                                    Margin="0,0,8,0"
+                                                    ToolTip="Abrir en cabina CRT local sin conexión"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    Foreground="#FFE600"
+                                                    Click="BtnCambiarACrt_Click" />
+                                            <Button Content="← VOLVER"
+                                                    Height="34"
+                                                    Style="{StaticResource DangerButtonStyle}"
+                                                    Click="BtnVolverDesdeJuego_Click" />
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <Border Grid.Row="1"
+                                            Background="#06030D"
+                                            BorderBrush="#BD00FF"
+                                            BorderThickness="1.8"
+                                            CornerRadius="12"
+                                            ClipToBounds="True">
+                                        <Grid>
+                                            <wv2:WebView2 x:Name="NavegadorJuegos"
+                                                          DefaultBackgroundColor="#06030D" />
+
+                                            <StackPanel x:Name="PanelCargaJuego"
+                                                        VerticalAlignment="Center"
+                                                        HorizontalAlignment="Center"
+                                                        IsHitTestVisible="False">
+                                                <TextBlock Text="🎮" FontSize="50" HorizontalAlignment="Center" />
+                                                <TextBlock x:Name="TxtEstadoCargaJuego"
+                                                           Text="CARGANDO CARTUCHO..."
+                                                           Foreground="#00FF88"
+                                                           FontFamily="Consolas"
+                                                           FontSize="14.5"
+                                                           FontWeight="Bold"
+                                                           HorizontalAlignment="Center"
+                                                           Margin="0,10,0,0" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+
+                                <!-- VISTA 5: CONFIGURACIÓN Y SOPORTE -->
+                                <Grid x:Name="VistaConfig" Visibility="Collapsed" Margin="8">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <StackPanel MaxWidth="740" HorizontalAlignment="Left">
+                                            <TextBlock x:Name="TxtTituloConfig" Text="⚙ CONFIGURACIÓN NEON ARCADE" Foreground="#00F0FF" FontFamily="Consolas" FontWeight="Black" FontSize="17" Margin="0,0,0,14" />
+
+                                            <Border Background="#CC1A1233" BorderBrush="#BD00FF" BorderThickness="1.3" CornerRadius="12" Padding="18" Margin="0,0,0,14">
+                                                <StackPanel>
+                                                    <TextBlock Text="AUDIO Y SISTEMA" Foreground="#FFE600" FontFamily="Consolas" FontWeight="Bold" FontSize="12.5" Margin="0,0,0,12" />
+                                                    <WrapPanel>
+                                                        <Button x:Name="BtnConfigSfx"
+                                                                Content="🔊 EFECTOS 8-BIT: ON"
+                                                                Margin="0,0,10,8"
+                                                                Style="{StaticResource ModernButtonStyle}"
+                                                                Background="{StaticResource GradGreenCyan}"
+                                                                Foreground="#07040F"
+                                                                Click="BtnToggleSfx_Click" />
+
+                                                        <Button x:Name="BtnConfigSintesis"
+                                                                Content="🗣 VOZ SINTETIZADA: ON"
+                                                                Margin="0,0,10,8"
+                                                                Style="{StaticResource ModernButtonStyle}"
+                                                                Background="{StaticResource GradCyanBlue}"
+                                                                Foreground="#07040F"
+                                                                Click="BtnToggleSintesis_Click" />
+
+                                                        <Button Content="🔌 PROBAR CONEXIÓN MYSQL"
+                                                                Margin="0,0,0,8"
+                                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                                Click="BtnProbarMysql_Click" />
+                                                    </WrapPanel>
+                                                    <TextBlock x:Name="TxtEstadoTestMysql" Text="" Foreground="#00FF88" FontFamily="Consolas" FontSize="11.5" Margin="0,6,0,0" />
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Border Background="#CC090514" BorderBrush="#3C2C66" BorderThickness="1.1" CornerRadius="12" Padding="18" Margin="0,0,0,14">
+                                                <StackPanel>
+                                                    <TextBlock Text="🎙 GUÍA DE ÓRDENES DE VOZ (ESPAÑOL) Y ATAJOS" Foreground="#00F0FF" FontFamily="Consolas" FontWeight="Bold" FontSize="12.5" Margin="0,0,0,8" />
+                                                    <TextBlock Foreground="#DDD6FE" FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap" LineHeight="21"
+                                                               Text="• «añadir al carrito» → Añade el primer juego visible y confirma por voz.&#x0a;• «ver carrito» / «vaciar carrito» → Abre o vacía el carrito.&#x0a;• «mis juegos» / «tienda» / «favoritos» / «juego aleatorio» → Navegación instantánea.&#x0a;• «mostrar todos» → Restablece filtros y muestra los 45 clásicos retro.&#x0a;• «buscar &lt;juego&gt;» → mario, zelda, sonic, metal, crash, silent, pokemon, doom, resident, chrono, mortal kombat, wolfenstein, quake, prince, aladdin, rayman, tetris, pacman...&#x0a;• Atajos: F11 (Pantalla completa) · Ctrl+F (Buscar) · ESC (Salir del juego)." />
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Button Content="⚡ VOLVER A LA TIENDA"
+                                                    HorizontalAlignment="Left"
+                                                    Style="{StaticResource ModernButtonStyle}"
+                                                    Click="BtnTienda_Click" />
+                                        </StackPanel>
+                                    </ScrollViewer>
+                                </Grid>
+
+                                <!-- NOTIFICACIÓN TOAST FLOTANTE NEÓN -->
+                                <Border x:Name="BordeToast"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Bottom"
+                                        Margin="0,0,10,10"
+                                        Background="#EE0B2E22"
+                                        BorderBrush="#00FF88"
+                                        BorderThickness="1.3"
+                                        CornerRadius="10"
+                                        Padding="16,10"
+                                        Visibility="Collapsed"
+                                        IsHitTestVisible="False">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#00FF88" BlurRadius="16" ShadowDepth="0" Opacity="0.45" />
+                                    </Border.Effect>
+                                    <TextBlock x:Name="TxtToast"
+                                               Foreground="#ECFFF5"
+                                               FontFamily="Consolas"
+                                               FontSize="12"
+                                               FontWeight="Bold" />
+                                </Border>
+                            </Grid>
+
+                            <!-- Barra inferior de estado estilo Terminal Arcade + Reloj en vivo -->
+                            <Border Grid.Row="1"
+                                    Background="#CC090514"
+                                    CornerRadius="8"
+                                    Padding="12,7"
+                                    Margin="0,12,0,0"
+                                    BorderBrush="#2C204D"
+                                    BorderThickness="1">
+                                <DockPanel>
+                                    <TextBlock x:Name="TxtRelojArcade"
+                                               DockPanel.Dock="Right"
+                                               Text="00:00:00 · F11 PANTALLA COMPLETA"
+                                               Foreground="#7C6BA3"
+                                               FontFamily="Consolas"
+                                               FontSize="10.5"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"
+                                               Margin="12,0,0,0" />
+                                    <TextBlock x:Name="TxtEstado"
+                                               Text="READY: Esperando acción del jugador..."
+                                               Foreground="#00FF88"
+                                               FontFamily="Consolas"
+                                               FontSize="11.5"
+                                               FontWeight="Bold"
+                                               TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,311 @@
+<UserControl x:Class="Catalogo.Componentes.TarjetaJuego"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="RaizTarjeta"
+             Width="226"
+             Margin="7"
+             RenderTransformOrigin="0.5,0.5"
+             FontFamily="Segoe UI"
+             ToolTip="Doble clic para ver el detalle o probar el juego">
+
+    <UserControl.RenderTransform>
+        <TransformGroup>
+            <ScaleTransform x:Name="EscalaTarjeta" ScaleX="1" ScaleY="1" />
+            <TranslateTransform x:Name="DesplazamientoTarjeta" Y="0" />
+        </TransformGroup>
+    </UserControl.RenderTransform>
+
+    <UserControl.Triggers>
+        <EventTrigger RoutedEvent="MouseEnter">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="EscalaTarjeta" Storyboard.TargetProperty="ScaleX" To="1.03" Duration="0:0:0.15">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="EscalaTarjeta" Storyboard.TargetProperty="ScaleY" To="1.03" Duration="0:0:0.15">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="DesplazamientoTarjeta" Storyboard.TargetProperty="Y" To="-5" Duration="0:0:0.15">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+        <EventTrigger RoutedEvent="MouseLeave">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="EscalaTarjeta" Storyboard.TargetProperty="ScaleX" To="1.0" Duration="0:0:0.18">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="EscalaTarjeta" Storyboard.TargetProperty="ScaleY" To="1.0" Duration="0:0:0.18">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="DesplazamientoTarjeta" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.18">
+                        <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </UserControl.Triggers>
+
+    <UserControl.Resources>
+        <DropShadowEffect x:Key="CardIdleShadow" Color="#000000" BlurRadius="14" ShadowDepth="5" Opacity="0.45" />
+        <DropShadowEffect x:Key="CardHoverGlow" Color="#00F0FF" BlurRadius="20" ShadowDepth="0" Opacity="0.55" />
+
+        <Style x:Key="TarjetaBtnCarritoStyle" TargetType="Button">
+            <Setter Property="Background" Value="#FF007F" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.9" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.72" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TarjetaBtnInfoStyle" TargetType="Button">
+            <Setter Property="Background" Value="#140E28" />
+            <Setter Property="Foreground" Value="#00F0FF" />
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="BorderBrush" Value="#40306B" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2E1659" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#00F0FF" />
+                                <Setter Property="Foreground" Value="#FFE600" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Border x:Name="BordeTarjeta"
+            CornerRadius="14"
+            BorderBrush="#3C2C66"
+            BorderThickness="1.3"
+            ClipToBounds="True">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#E81D1538" Offset="0" />
+                <GradientStop Color="#EE120D24" Offset="1" />
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="Effect" Value="{StaticResource CardIdleShadow}" />
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Effect" Value="{StaticResource CardHoverGlow}" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="3" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Franja superior luminosa por consola -->
+            <Border x:Name="FranjaNeon" Grid.Row="0" Background="#00F0FF" />
+
+            <Grid Grid.Row="1" Margin="11,10,11,11">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="168" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Carátula con halo difuminado estilo PS5 / Steam -->
+                <Border Grid.Row="0"
+                        Background="#080512"
+                        BorderBrush="#2C204D"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        ClipToBounds="True"
+                        Margin="0,0,0,10">
+                    <Grid>
+                        <!-- Fondo difuminado con los colores propios de la carátula -->
+                        <Image x:Name="ImgCaratulaFondo"
+                               Stretch="UniformToFill"
+                               Opacity="0.34"
+                               IsHitTestVisible="False">
+                            <Image.Effect>
+                                <BlurEffect Radius="18" />
+                            </Image.Effect>
+                        </Image>
+
+                        <StackPanel x:Name="PanelRespaldo"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center">
+                            <TextBlock Text="👾"
+                                       FontSize="34"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding Plataforma, ElementName=RaizTarjeta}"
+                                       FontSize="10"
+                                       FontWeight="Bold"
+                                       Foreground="#8E80A8"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <Image x:Name="ImgCaratula"
+                               Margin="5"
+                               Stretch="Uniform"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+
+                        <!-- Botón Favorito ♥ -->
+                        <Button x:Name="BtnFavorito"
+                                Content="♡"
+                                Width="28"
+                                Height="28"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                Margin="5"
+                                ToolTip="Añadir o quitar de Favoritos"
+                                Background="#CC120D24"
+                                Foreground="#C4B5FD"
+                                BorderBrush="#40306B"
+                                BorderThickness="1"
+                                FontSize="13.5"
+                                FontWeight="Bold"
+                                Cursor="Hand"
+                                Click="BtnFavorito_Click">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="FavBd"
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="14">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="FavBd" Property="BorderBrush" Value="#FF007F" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <!-- Badge EN BIBLIOTECA -->
+                        <Border x:Name="BadgeEnBiblioteca"
+                                Background="#DD08291A"
+                                BorderBrush="#00FF88"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="7,2"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Margin="5"
+                                Visibility="Collapsed">
+                            <TextBlock Text="✓ EN BIBLIOTECA"
+                                       FontFamily="Consolas"
+                                       FontSize="8.5"
+                                       FontWeight="Bold"
+                                       Foreground="#00FF88" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Consola + estrellas -->
+                <DockPanel Grid.Row="1" Margin="0,0,0,6">
+                    <TextBlock DockPanel.Dock="Right"
+                               Text="★★★★★"
+                               FontSize="10"
+                               Foreground="#FFE600"
+                               VerticalAlignment="Center" />
+
+                    <Border x:Name="BordePlataforma"
+                            Background="#140E29"
+                            BorderBrush="#3C2C66"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="8,2"
+                            HorizontalAlignment="Left">
+                        <TextBlock x:Name="TxtPlataforma"
+                                   Text="{Binding Plataforma, ElementName=RaizTarjeta}"
+                                   FontFamily="Consolas"
+                                   FontSize="10"
+                                   FontWeight="Bold"
+                                   Foreground="#00F0FF" />
+                    </Border>
+                </DockPanel>
+
+                <!-- Título -->
+                <TextBlock Grid.Row="2"
+                           Text="{Binding Titulo, ElementName=RaizTarjeta}"
+                           FontSize="13.5"
+                           FontWeight="Bold"
+                           Foreground="#F8FAFC"
+                           TextWrapping="Wrap"
+                           Height="38"
+                           TextTrimming="CharacterEllipsis" />
+
+                <!-- Precio neón + detalle -->
+                <DockPanel Grid.Row="3" Margin="0,4,0,10">
+                    <Button DockPanel.Dock="Right"
+                            Content="i"
+                            ToolTip="Ver ficha o ejecutar juego"
+                            Style="{StaticResource TarjetaBtnInfoStyle}"
+                            Click="BtnVerDetalle_Click" />
+
+                    <TextBlock x:Name="TxtPrecio"
+                               FontFamily="Consolas"
+                               FontSize="18"
+                               FontWeight="Bold"
+                               Foreground="#00FF88"
+                               VerticalAlignment="Center" />
+                </DockPanel>
+
+                <!-- Botón Añadir al carrito -->
+                <Button x:Name="BtnAnadirCarrito"
+                        Grid.Row="4"
+                        Content="AÑADIR AL CARRITO"
+                        Style="{StaticResource TarjetaBtnCarritoStyle}"
+                        Click="BtnAnadirCarrito_Click" />
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

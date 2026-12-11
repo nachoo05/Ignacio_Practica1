@@ -1,0 +1,139 @@
+<Window x:Class="CatalogoJuegos.ArcadeLaunchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="NEON ARCADE · Cabina CRT"
+        Height="620"
+        Width="740"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#0B0813"
+        FontFamily="Consolas, 'Segoe UI', monospace"
+        KeyDown="Window_KeyDown"
+        KeyUp="Window_KeyUp">
+
+    <Grid Margin="16">
+        <Border Background="#130F24"
+                BorderBrush="#BD00FF"
+                BorderThickness="2"
+                CornerRadius="16"
+                Padding="16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Cabecera de la cabina arcade -->
+                <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Left">
+                        <TextBlock x:Name="TxtTituloJuego"
+                                   Text="TETRIS"
+                                   Foreground="#FFE600"
+                                   FontSize="17"
+                                   FontWeight="Black" />
+                        <TextBlock x:Name="TxtConsolaJugador"
+                                   Text="GAME BOY · TETRIS CLÁSICO"
+                                   Foreground="#00F0FF"
+                                   FontSize="10.5"
+                                   FontWeight="Bold" />
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="#0A0612" BorderBrush="#38295C" BorderThickness="1" CornerRadius="6" Padding="10,4" Margin="0,0,8,0">
+                            <TextBlock x:Name="TxtScore" Text="SCORE: 0000" Foreground="#00FF66" FontWeight="Bold" FontSize="12" />
+                        </Border>
+                        <Border Background="#0A0612" BorderBrush="#FFE600" BorderThickness="1" CornerRadius="6" Padding="10,4" Margin="0,0,8,0">
+                            <TextBlock x:Name="TxtHighScore" Text="HI: 0000" Foreground="#FFE600" FontWeight="Bold" FontSize="12" />
+                        </Border>
+                        <Border Background="#0A0612" BorderBrush="#FF007F" BorderThickness="1" CornerRadius="6" Padding="10,4">
+                            <TextBlock x:Name="TxtVidas" Text="♥♥♥" Foreground="#FF007F" FontWeight="Bold" FontSize="13" />
+                        </Border>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Pantalla CRT -->
+                <Border Grid.Row="1"
+                        Background="#06030D"
+                        BorderBrush="#00F0FF"
+                        BorderThickness="2"
+                        CornerRadius="12"
+                        ClipToBounds="True">
+                    <Grid>
+                        <!-- Canvas jugable -->
+                        <Canvas x:Name="CanvasArcade"
+                                Width="668"
+                                Height="404"
+                                Background="Transparent"
+                                Focusable="True"
+                                MouseMove="CanvasArcade_MouseMove"
+                                MouseLeftButtonDown="CanvasArcade_MouseLeftButtonDown" />
+
+                        <!-- Pantalla de arranque del cartucho -->
+                        <Grid x:Name="OverlayBoot" Background="#F206030D">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="440">
+                                <Border Width="140" Height="140" Background="#0A0612" BorderBrush="#00F0FF" BorderThickness="1.5" CornerRadius="10" Padding="6" Margin="0,0,0,14">
+                                    <Image x:Name="ImgCartucho" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Border>
+                                <TextBlock x:Name="TxtBootEstado"
+                                           Text="MOUNTING CARTRIDGE..."
+                                           Foreground="#00FF66"
+                                           FontWeight="Bold"
+                                           FontSize="13"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,0,0,10" />
+                                <Border Height="16" Background="#130F24" BorderBrush="#00F0FF" BorderThickness="1" CornerRadius="8" Padding="2">
+                                    <Border x:Name="BarraCarga" Width="0" HorizontalAlignment="Left" Background="#00FF66" CornerRadius="6" />
+                                </Border>
+                                <TextBlock x:Name="TxtBootMotor"
+                                           Text="CRT 60Hz · NEON ARCADE ENGINE v5.0"
+                                           Foreground="#8E80A8"
+                                           FontSize="10.5"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Pantalla de Game Over -->
+                        <Grid x:Name="OverlayGameOver" Background="#DC0B0813" Visibility="Collapsed">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock Text="GAME OVER" Foreground="#FF007F" FontSize="34" FontWeight="Black" HorizontalAlignment="Center" />
+                                <TextBlock x:Name="TxtFinalScore" Text="PUNTUACIÓN FINAL: 0" Foreground="#FFE600" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,10,0,18" />
+                                <Button Content="🪙 INSERT COIN · JUGAR OTRA VEZ (R)"
+                                        Style="{StaticResource ModernButtonStyle}"
+                                        Background="#00FF66"
+                                        Foreground="#0B0813"
+                                        HorizontalAlignment="Center"
+                                        Click="BtnReiniciar_Click" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Controles inferiores de la cabina -->
+                <DockPanel Grid.Row="2" Margin="0,12,0,0">
+                    <TextBlock x:Name="TxtControles"
+                               DockPanel.Dock="Left"
+                               Text="CONTROLES"
+                               Foreground="#8E80A8"
+                               FontSize="10.5"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               MaxWidth="445" />
+
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="🔄 REINICIAR"
+                                Height="32"
+                                Margin="0,0,8,0"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Click="BtnReiniciar_Click" />
+                        <Button Content="⏹ SALIR"
+                                Height="32"
+                                Style="{StaticResource DangerButtonStyle}"
+                                Click="BtnSalirCabina_Click" />
+                    </StackPanel>
+                </DockPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

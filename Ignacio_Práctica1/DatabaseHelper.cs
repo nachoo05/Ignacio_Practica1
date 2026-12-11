@@ -6,7 +6,8 @@ namespace PortalVideojuegos
 {
     public class DatabaseHelper
     {
-        private readonly string connectionString = "Server=localhost;Port=3306;Database=catalogo_videojuegos;Uid=root;Pwd=;";
+        private readonly string connectionString =
+            "Server=localhost;Port=3306;Database=catalogo_juegos;Uid=root;Pwd=;SslMode=Disabled;CharSet=utf8mb4;";
         private MySqlConnection conexion;
 
         public DatabaseHelper()
@@ -16,16 +17,23 @@ namespace PortalVideojuegos
 
         public MySqlConnection AbrirConexion()
         {
-            if (conexion.State == ConnectionState.Closed)
+            if (conexion == null || conexion.State == ConnectionState.Broken)
+            {
+                conexion?.Dispose();
+                conexion = new MySqlConnection(connectionString);
+            }
+
+            if (conexion.State != ConnectionState.Open)
             {
                 conexion.Open();
             }
+
             return conexion;
         }
 
         public void CerrarConexion()
         {
-            if (conexion != null && conexion.State == ConnectionState.Open)
+            if (conexion != null && conexion.State != ConnectionState.Closed)
             {
                 conexion.Close();
             }

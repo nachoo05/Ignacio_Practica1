@@ -28,7 +28,7 @@ namespace PortalVideojuegos
             VistaGenerica.Visibility = Visibility.Collapsed;
 
             // Restablece el botón de perfil a su fondo oscuro
-            BtnPerfil.Background = (Brush)new BrushConverter().ConvertFromString("#20153D");
+            BtnPerfil.Background = (Brush)new BrushConverter().ConvertFromString("#20153D")!;
         }
 
         private void BtnTienda_Click(object sender, RoutedEventArgs e)
@@ -69,7 +69,7 @@ namespace PortalVideojuegos
             OcultarVistas();
             VistaPerfil.Visibility = Visibility.Visible;
             // Se ilumina en cian para destacar que está activo
-            BtnPerfil.Background = (Brush)new BrushConverter().ConvertFromString("#00F0FF");
+            BtnPerfil.Background = (Brush)new BrushConverter().ConvertFromString("#00F0FF")!;
             TxtEstado.Text = "ACCESO: Perfil de Usuario";
         }
 
@@ -104,7 +104,7 @@ namespace PortalVideojuegos
         private void BtnJugar_Click(object sender, RoutedEventArgs e)
         {
             Button btn = (Button)sender;
-            string juego = btn.Tag.ToString();
+            string juego = btn.Tag?.ToString() ?? string.Empty;
             TxtEstado.Text = "CARGANDO: " + juego + "... [INSERT COIN]";
         }
     }
